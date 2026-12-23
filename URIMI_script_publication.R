@@ -69,6 +69,7 @@
 #   S22 anomaly-score drivers             A5_drivers.csv
 #   S23 plasma proteins vs anomaly score  A5_plasma.csv
 #   S24 urine-plasma correspondence       A5c_urine_plasma_matched.csv
+#   S25-S26 below LOD and missing         A0_urine_LOD_counts.csv (urine), A0_plasma_LOD_counts.csv (plasma)
 #   Plasma group comparisons (Methods)    A5c_plasma_proteins.csv
 #
 # Supplement 2 (figures)
@@ -945,6 +946,32 @@ check_complete(plasma, union(plasma_prot, plasma_prot_miss), "plasma")
 cat("Plasma samples:", nrow(plasma), " proteins kept: primary", length(plasma_prot), "of", length(plasma_prot_all),
     "| sensitivity (25% missing only):", length(plasma_prot_miss), "\n")
 print(table(plasma$group))
+
+## --- 0.9b Below LOD and missing per protein (Supplement 1, Tables S25 urine and S26 plasma) ---
+# Per protein, n (%) of samples: below LOD (flagged TRUE in the LOD sheet, with or without a value),
+# below LOD and missing (flagged TRUE, no value), and not below LOD but missing (flagged FALSE or NA, no value).
+# Percentages are of the samples with that fluid; the last row totals all cells.
+lod_counts <- function(cl, kept) {
+  d <- cl$long |> mutate(no_value = is.na(value))
+  tab <- d |> group_by(protein) |>
+    summarize(n = n(),
+              below_LOD         = sum(below_any),
+              below_LOD_missing = sum(below_any & no_value),
+              not_below_missing = sum(!below_any & no_value), .groups = "drop") |>
+    mutate(kept = protein %in% kept) |> arrange(protein)
+  tab <- bind_rows(tab, tab |> summarize(protein = "All proteins", across(c(n, below_LOD, below_LOD_missing, not_below_missing), sum),
+                                         kept = NA))
+  pct <- function(k) sprintf("%d (%.1f%%)", k, 100 * k / tab$n)
+  tab |> mutate(`Below LOD, n (%)`                 = pct(below_LOD),
+                `Below LOD and missing, n (%)`      = pct(below_LOD_missing),
+                `Not below LOD and missing, n (%)`  = pct(not_below_missing),
+                across(c(below_LOD, below_LOD_missing, not_below_missing), ~ 100 * .x / n, .names = "{.col}_pct"))
+}
+lod_counts_u <- lod_counts(u_cl, prot_keep)
+lod_counts_p <- lod_counts(p_cl, plasma_prot)
+write.csv(lod_counts_u, out_file("A0_urine_LOD_counts.csv"),  row.names = FALSE)   # Table S25
+write.csv(lod_counts_p, out_file("A0_plasma_LOD_counts.csv"), row.names = FALSE)   # Table S26
+print(tail(lod_counts_u, 1)); print(tail(lod_counts_p, 1))
 
 ## --- 0.10 Protein summary: median (IQR), below LOD and missing, per fluid, protein and group ---
 # One row per fluid and protein, all analyzed participants and each group. Values as measured, before any
