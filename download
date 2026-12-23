@@ -1,0 +1,27 @@
+# Data files are not committed. Exception: Data.xlsx (bacteriome data with dummy clinical and protein sheets)
+*.xlsx
+!Data.xlsx
+*.xls
+*.csv
+*.tsv
+*.rds
+*.RData
+*.rda
+
+# Script output
+publication/
+output_manuscript/
+output/
+
+# R session files
+.Rhistory
+.Rapp.history
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
