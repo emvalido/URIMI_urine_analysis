@@ -548,14 +548,14 @@ table1 <- bind_rows(mutate(meta, group = as.character(group)),
   mutate(group = factor(group, levels = c("non-SCI", "SCI", "SCIa", "SCIb"))) |>
   group_by(group) |>
   summarize(n = n(),
-            age_median = median(Age), age_IQR = IQR(Age),
+            age_median_IQR = med_iqr(Age),
             traumatic = sum(Cause %in% "Traumatic"),   # cause of injury (SCI only)
             IC = sum(voiding == "IC"), prophylaxis = sum(prophylaxis == "yes"),
             other_meds = sum(other_meds == 1),
             level_T6_above = sum(level == "T6 and above", na.rm = TRUE),
             complete = sum(completeness == "complete", na.rm = TRUE),
-            duration_median = median(duration, na.rm = TRUE),
-            crea_median = median(`urine crea`),
+            duration_median_IQR = med_iqr(duration),
+            crea_median_IQR = med_iqr(`urine crea`),
             # Values per group as text for the table: n (%) of those with a result; median (Q1-Q3)
             CMV_seropositive_n_pct     = n_pct(CMV),
             CRP_median_IQR             = med_iqr(CRP),
@@ -637,15 +637,15 @@ t1_cell <- function(x, g, type) {
 }
 t1_rows <- tribble(
   ~label,                                   ~var,               ~type,   ~sci_only,
-  "Age, years, median (IQR width)",          "Age",              "med_w", FALSE,
+  "Age, years, median (IQR)",                "Age",              "med_q", FALSE,
   "Traumatic injury, n (%)",                 "traumatic",        "n_pct", TRUE,
   "Lesion at or above T6, n (%)",           "level_T6_above",   "n_pct", TRUE,
   "Complete lesion, n (%)",                  "complete",         "n_pct", TRUE,
-  "Time since injury, years, median",        "duration",         "med",   TRUE,
+  "Time since injury, years, median (IQR)",  "duration",         "med_q", TRUE,
   "Intermittent catheterization, n (%)",     "IC",               "n_pct", FALSE,
   "Non-antibiotic UTI prophylaxis, n (%)",   "prophylaxis",      "n_pct", FALSE,
   "Other medication, n (%)",                 "other_meds",       "n_pct", FALSE,
-  "Urine creatinine, \u00b5mol/L, median",        "urine_crea",       "med",   FALSE,
+  "Urine creatinine, \u00b5mol/L, median (IQR)",   "urine_crea",       "med_q", FALSE,
   "CMV seropositive, n (%)",                 "CMV_seropositive", "n_pct", FALSE,
   "CRP, mg/L, median (IQR)",                 "CRP",              "med_q", FALSE,
   "Plasma IgG, g/L, median (IQR)",           "plasma_IgG",       "med_q", FALSE,
