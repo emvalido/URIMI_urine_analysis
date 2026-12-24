@@ -1182,7 +1182,7 @@ bracket_layers <- function(b) list(
 sig_caption <- labs(caption = "* q < 0.05 (age, voiding; BH within contrast)\nBracket ending between SCIa and SCIb:\nSCI (SCIa + SCIb) vs non-SCI")
 load_sig <- sig_brackets(res_alpha, tibble(outcome = "log_load", top = max(mic$log_load, na.rm = TRUE),
                                            step = 0.09 * diff(range(mic$log_load, na.rm = TRUE))))
-f1a <- strip_plot(mic, group, log_load, "log10 load (cells/mL + 1)") + ggtitle("Bacterial load") +
+f1a <- strip_plot(mic, group, log_load, "log10 load (bacteria/mL + 1)") + ggtitle("Bacterial load") +
   bracket_layers(load_sig) + sig_caption +
   theme(plot.caption = element_text(hjust = 0, size = 6.5))
 # Alpha diversity: families in Fig_A1_bacteriome b (main), species in Fig_A1_species a (supplement);
@@ -1250,7 +1250,7 @@ samp <- as.data.frame(ab) |> rownames_to_column("SampleID") |>
 f1e <- ggplot(samp, aes(SampleID, height, fill = species)) + geom_col(width = 0.9) +
   facet_grid(~ group, scales = "free_x", space = "free_x", labeller = labeller(group = n_lab(mic$group))) +
   scale_fill_manual(values = species_cols(samp$species), name = NULL) +
-  labs(x = "Samples, ordered by load within group", y = "log10 load (cells/mL + 1)",
+  labs(x = "Samples, ordered by load within group", y = "log10 load (bacteria/mL + 1)",
        title = "Composition per sample, species") +
   guides(fill = guide_legend(ncol = 3)) +
   theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(),
@@ -1270,7 +1270,7 @@ samp_fam <- as.data.frame(fam_cells) |> rownames_to_column("SampleID") |>
 f1e_fam <- ggplot(samp_fam, aes(SampleID, height, fill = family)) + geom_col(width = 0.9) +
   facet_grid(~ group, scales = "free_x", space = "free_x", labeller = labeller(group = n_lab(mic$group))) +
   scale_fill_manual(values = species_cols(samp_fam$family), name = NULL) +
-  labs(x = "Samples, ordered by load within group", y = "log10 load (cells/mL + 1)",
+  labs(x = "Samples, ordered by load within group", y = "log10 load (bacteria/mL + 1)",
        title = "Composition per sample, bacterial families") +
   guides(fill = guide_legend(ncol = 3)) +
   theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(),
